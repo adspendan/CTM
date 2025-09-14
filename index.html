@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CTM ALERT — When they move, you know.</title>
+<meta name="description" content="CTM Alert: community defense app. Real-time alerts, rights cards, family training, and a panic agent that has your back." />
+<style>
+  :root{ --black:#000; --white:#fff; --red:#E50914; --gray:#111; --muted:#555; }
+  *{ box-sizing:border-box }
+  html,body{ margin:0; padding:0; background:#fff; color:#000; font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif }
+  a{ color:#000 }
+  .wrap{ max-width:1100px; margin:0 auto; padding:16px }
+  .bar{ background:#000; color:#fff; padding:10px 0; border-bottom:3px solid var(--red) }
+  .brand{ display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.5px; text-transform:uppercase }
+  .dot{ width:10px; height:10px; background:var(--red); border-radius:2px; display:inline-block }
+  .hero{ padding:28px 0; border-bottom:3px solid #000 }
+  h1{ font-size:42px; line-height:1.05; margin:0 0 6px; text-transform:uppercase; letter-spacing:-.5px }
+  .sub{ font-size:18px; margin:0 0 16px }
+  .btns{ display:flex; flex-wrap:wrap; gap:10px }
+  .btn,.btn-solid{ padding:12px 16px; border:2px solid #000; text-decoration:none; font-weight:700; text-transform:uppercase; font-size:14px; letter-spacing:.3px }
+  .btn-solid{ background:#000; color:#fff }
+  .section{ padding:22px 0; border-bottom:1px solid #000 }
+  .section h2{ margin:0 0 8px; text-transform:uppercase; font-size:22px }
+  .grid{ display:grid; grid-template-columns:repeat(12,1fr); gap:18px }
+  .col6{ grid-column:span 6 } .col4{ grid-column:span 4 } .col8{ grid-column:span 8 }
+  .card{ border:2px solid #000; padding:14px; background:#fff }
+  .banner{ background:#000; color:#fff; padding:14px; border:2px solid #000 }
+  .tier{ border:2px solid #000; padding:14px }
+  .kicker{ color:var(--red); font-weight:800; text-transform:uppercase; font-size:13px; letter-spacing:.4px }
+  .mono{ font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace }
+  .muted{ color:var(--muted) }
+  .pill{ display:inline-block; padding:2px 8px; border:2px solid #000 }
+  .citybar{ display:flex; gap:10px; align-items:center; flex-wrap:wrap }
+  .citybar select,.citybar input[type="text"]{ padding:8px; border:2px solid #000; background:#fff }
+  .poster{ padding:18px; border:3px solid var(--red); background:#fff }
+  .poster h3{ margin:0; text-transform:uppercase }
+  .code{ white-space:pre-wrap; background:#f7f7f7; border:2px dashed #000; padding:12px; font-size:13px }
+  footer{ padding:20px 0 }
+  @media (max-width:900px){ .col6,.col4,.col8{ grid-column:1/-1 } h1{ font-size:32px } }
+</style>
+<script>
+  // ---- City loader (expects /cities.json) ----
+  async function loadCities(){
+    const elSel = document.getElementById('city-select');
+    const elMeta = document.getElementById('city-meta');
+    try{
+      const idxUrl = (document.getElementById('cities-url').value || '/cities.json').trim();
+      const res = await fetch(idxUrl, {cache:'no-store'});
+      const data = await res.json();
+      elSel.innerHTML = '';
+      data.cities.forEach(c=>{
+        const opt=document.createElement('option');
+        opt.value = JSON.stringify(c);
+        opt.textContent = `${c.name} (${c.id})`;
+        if(c.id===data.default) opt.selected=true;
+        elSel.appendChild(opt);
+      });
+      updateCityMeta();
+    }catch(e){ elMeta.textContent = 'Could not load city index. Check URL.'; }
+  }
+  async function updateCityMeta(){
+    const c = JSON.parse(document.getElementById('city-select').value);
+    document.getElementById('city-meta').innerHTML =
+      `<div class="mono">content: <a href="${c.content_url}" target="_blank">${c.content_url}</a><br>`+
+      `orgs: <a href="${c.orgs_url}" target="_blank">${c.orgs_url}</a></div>`;
+  }
+
+  // ---- Panic agent loader (expects /panic-agent.json) ----
+  async function loadAgent(){
+    const el = document.getElementById('agent-json');
+    const url = (document.getElementById('agent-url').value || '/panic-agent.json').trim();
+    try{
+      const res = await fetch(url, {cache:'no-store'});
+      const j = await res.json();
+      el.textContent = JSON.stringify(j, null, 2);
+    }catch(e){ el.textContent = 'Could not load panic-agent.json'; }
+  }
+
+  // init
+  document.addEventListener('DOMContentLoaded', ()=>{
+    loadCities();
+    loadAgent();
+    document.getElementById('city-select').addEventListener('change', updateCityMeta);
+    document.getElementById('reload-cities').addEventListener('click', loadCities);
+    document.getElementById('reload-agent').addEventListener('click', loadAgent);
+  });
+</script>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="bar">
+  <div class="wrap">
+    <div class="brand">
+      <span class="dot" aria-hidden="true"></span>
+      <div>CTM ALERT</div>
+      <div class="muted" style="font-weight:600">— When they move, you know.</div>
+    </div>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="wrap hero">
+  <h1>NO ONE IS ILLEGAL ON STOLEN LAND.</h1>
+  <p class="sub">Real-time alerts. Rights cards. Family training. A panic agent that has your back.</p>
+  <div class="btns">
+    <a class="btn" href="YOUR_IOS_OR_TESTFLIGHT_LINK">iOS</a>
+    <a class="btn" href="YOUR_ANDROID_OR_APK_LINK">Android</a>
+    <a class="btn-solid" href="https://chingatumigra.shop/">Shop to Fund Defense</a>
+    <a class="btn" href="YOUR_RECEIPTS_PAGE">Where Your Money Goes</a>
+  </div>
+</section>
+
+<!-- CITY INDEX -->
+<section class="wrap section">
+  <h2>City Data (live JSON)</h2>
+  <div class="citybar">
+    <label class="kicker">Index URL</label>
+    <input id="cities-url" type="text" class="mono" value="/cities.json" />
+    <button id="reload-cities" class="btn">Reload</button>
+    <span class="pill">Switch Cities</span>
+    <select id="city-select" aria-label="Choose city"></select>
+  </div>
+  <div id="city-meta" class="muted" style="margin-top:10px"></div>
+  <p class="muted" style="margin-top:8px">App boot: fetch <span class="mono">cities.json</span> → load selected city’s <span class="mono">content.json</span> &amp; <span class="mono">orgs.json</span> → cache offline.</p>
+</section>
+
+<!-- FEATURES -->
+<section class="wrap section">
+  <h2>What the app does</h2>
+  <div class="grid">
+    <div class="col6 card">
+      <div class="kicker">🚨 Alert Feed &amp; Map</div>
+      <p>Community reports with ZIP filters, time, trust score. Duplicate clustering via <strong>H3/geohash</strong>. Offline queue for posts.</p>
+    </div>
+    <div class="col6 card">
+      <div class="kicker">📖 Rights Cards (EN/ES)</div>
+      <p>Street, Car, Home, Kids — offline + on-device TTS (read-aloud). JSON-driven for quick updates.</p>
+    </div>
+    <div class="col6 card">
+      <div class="kicker">🆘 Panic Agent</div>
+      <p>Durable workflow: audio + GPS + Trusted Circle + timed escalation. Configured by <span class="mono">panic-agent.json</span>.</p>
+    </div>
+    <div class="col6 card">
+      <div class="kicker">👨‍👩‍👧 Family Training</div>
+      <p>Weekly drills, code word, safe spots, call tree. Progress saved locally; gentle reminders.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PANIC AGENT: CONFIG + WORKFLOW -->
+<section class="wrap section">
+  <h2>Panic Agent (AI workflow)</h2>
+  <div class="grid">
+    <div class="col6 tier">
+      <div class="kicker">How it runs</div>
+      <ul>
+        <li><strong>T+0s</strong>: start audio, snapshot GPS, silent ping to contacts</li>
+        <li><strong>T+60s</strong>: if not canceled → EN/ES check-in SMS with map pin</li>
+        <li><strong>T+180s</strong>: escalate → share incident pack (last GPS + 30s audio, redacted)</li>
+      </ul>
+      <p class="muted">All steps are opt-in. Duress PIN shows a decoy screen while the agent continues.</p>
+    </div>
+    <div class="col6 tier">
+      <div class="kicker">Config (live)</div>
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">
+        <input id="agent-url" type="text" class="mono" value="/panic-agent.json" style="flex:1;border:2px solid #000;padding:8px" />
+        <button id="reload-agent" class="btn">Load</button>
+      </div>
+      <pre id="agent-json" class="code">Loading…</pre>
+      <p style="margin-top:8px"><a class="btn" href="/panic-agent.json" download>Download panic-agent.json</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- AGENTIC STACK -->
+<section class="wrap section">
+  <h2>Agentic Automations &amp; Infra</h2>
+  <div class="grid">
+    <div class="col4 card">
+      <div class="kicker">Temporal (Durable)</div>
+      <p>Panic/escalation timers, retries, and cancelation survive app kills &amp; spotty networks.</p>
+      <div class="muted mono">workflow: panicOrchestrator()</div>
+    </div>
+    <div class="col4 card">
+      <div class="kicker">Cloudflare Workers</div>
+      <p>Edge routing + alert ingestion, H3 clustering, neighborhood topic pushes.</p>
+      <div class="muted mono">/alerts/ingest • /alerts/cluster</div>
+    </div>
+    <div class="col4 card">
+      <div class="kicker">On-device AI</div>
+      <p>TTS for scripts; Whisper (optional) to summarize audio locally or via your API with redaction.</p>
+      <div class="muted mono">no cloud needed for read-aloud</div>
+    </div>
+  </div>
+</section>
+
+<!-- RIGHTS SNAPSHOT -->
+<section class="wrap section">
+  <h2>Know Your Rights (EN/ES)</h2>
+  <div class="grid">
+    <div class="col4 card">
+      <div class="kicker">Street</div>
+      <p><strong>EN:</strong> “I am exercising my right to remain silent. Am I free to leave?”<br />
+         <strong>ES:</strong> “Ejercito mi derecho a guardar silencio. ¿Estoy libre para irme?”</p>
+    </div>
+    <div class="col4 card">
+      <div class="kicker">Vehicle</div>
+      <p><strong>EN:</strong> “I do not consent to a search.”<br />
+         <strong>ES:</strong> “No doy mi consentimiento para un registro.”</p>
+    </div>
+    <div class="col4 card">
+      <div class="kicker">Home</div>
+      <p><strong>EN:</strong> “Do you have a warrant signed by a judge?”<br />
+         <strong>ES:</strong> “¿Tienen una orden firmada por un juez?”</p>
+    </div>
+  </div>
+  <p style="margin-top:10px"><a class="btn" href="YOUR_RIGHTS_FULL_PAGE">See all scripts →</a></p>
+</section>
+
+<!-- FAMILY PLAN + DONATIONS -->
+<section class="wrap section">
+  <h2>Family Plan + Donations</h2>
+  <div class="grid">
+    <div class="col6 poster">
+      <h3>Train your kids. Stay calm. Repeat weekly.</h3>
+      <ul>
+        <li>Pick a <strong>code word</strong></li>
+        <li>Practice the <strong>kid script</strong> (EN/ES)</li>
+        <li>Choose <strong>safe spots</strong> (home/school/public)</li>
+        <li>Set a <strong>call tree</strong> (3 numbers)</li>
+      </ul>
+      <p><a class="btn" href="YOUR_FAMILY_PLAN_PAGE">Full plan &amp; printable PDF →</a></p>
+    </div>
+    <div class="col6 banner">
+      <div class="kicker">100% of profits are donated</div>
+      <p>$100 Tee ≈ 1 hour of defense • $150 Long Sleeve = childcare during hearings • $200 Hoodie = transport + meals</p>
+      <p><a class="btn" style="background:#fff" href="YOUR_RECEIPTS_PAGE">Receipts posted monthly →</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- DEVELOPER HOOKS -->
+<section class="wrap section">
+  <h2>Developer Hooks</h2>
+  <div class="grid">
+    <div class="col8 card">
+      <div class="kicker">Webhooks &amp; Endpoints</div>
+      <div class="code">
+POST https://YOUR_EDGE/alerts/ingest
+  { "lat":41.8, "lng":-87.6, "type":"transit|workplace|neighborhood", "note":"optional", "ts":1699999999 }
+
+GET  https://YOUR_EDGE/alerts?cell=h3_index&amp;since=ts
+GET  https://YOUR_EDGE/clusters?area=zip_or_h3
+
+POST https://YOUR_EDGE/panic/escalate
+  { "userId":"ephemeral", "lastGps":{...}, "audioUrl":"optional", "contacts":[...] }
+
+FCM topics per H3/ZIP: /topics/ctm-chi-60623
+      </div>
+      <p class="muted">All PII optional. Prefer ephemeral IDs. Gate posting by device rate-limits + profanity/PII filter.</p>
+    </div>
+    <div class="col4 card">
+      <div class="kicker">Security Defaults</div>
+      <ul>
+        <li>No login; rotating device ID</li>
+        <li>Local-first storage; wipe switch</li>
+        <li>Duress PIN → decoy UI</li>
+        <li>Telemetry off by default</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- DOWNLOAD / CTA -->
+<section class="wrap section">
+  <h2>Download &amp; Share</h2>
+  <p>QR this page at events. Put it on stickers and posters. <span class="pill">CTM ALERT</span> saves time when it matters.</p>
+  <div class="btns">
+    <a class="btn" href="YOUR_IOS_OR_TESTFLIGHT_LINK">iOS</a>
+    <a class="btn" href="YOUR_ANDROID_OR_APK_LINK">Android</a>
+    <a class="btn-solid" href="https://chingatumigra.shop/">Shop to fund defense</a>
+  </div>
+</section>
+
+<footer class="wrap">
+  <div class="muted" style="font-size:13px">
+    CTM Alert provides information, not legal advice. Private venues/employers may enforce their rules.
+    © <span class="mono">CTM</span>. <a href="YOUR_PRIVACY_URL">Privacy</a> · <a href="YOUR_TERMS_URL">Terms</a>
+  </div>
+</footer>
+
+</body>
+</html>
